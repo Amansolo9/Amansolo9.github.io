@@ -238,7 +238,6 @@ dialog#game::backdrop{background:rgba(10,10,10,.35)}
   <header class="hero" id="top">
     <h1>I build <span class="b">mobile apps</span> in Flutter, and the backends that <span class="b">keep them running.</span></h1>
     <p class="sub">I'm a developer in Addis Ababa. I lead the mobile team at Awura Tech, look after seven production apps for a remote team, and built BTR, a game top-up shop, from the first line of code to the last.</p>
-    <p class="mnote" id="motion-note" hidden>Your computer is set to show fewer animations, so this page is holding still. <button type="button" id="motion-play">Play the animations</button></p>
     <div class="cta">
       <a class="btn solid" href="#btr">See my work →</a>
       <a class="btn" href="#hello">Get in touch</a>
@@ -498,17 +497,13 @@ dialog#game::backdrop{background:rgba(10,10,10,.35)}
   // Motion follows the system setting, unless the visitor picked on or off here.
   let pref = null; try { pref = localStorage.getItem("motion"); } catch (e) {}
   const sysReduce = !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
-  const reduce = pref === "on" ? false : pref === "off" ? true : sysReduce;
+  const reduce = pref === "off";
   const setMotion = v => { try { localStorage.setItem("motion", v); } catch (e) {} location.reload(); };
   const mBtn = document.getElementById("motion");
   mBtn.textContent = reduce ? "Motion: off" : "Motion: on";
   mBtn.setAttribute("aria-pressed", String(!reduce));
   mBtn.addEventListener("click", () => setMotion(reduce ? "on" : "off"));
-  if (reduce && sysReduce && pref === null) {
-    const note = document.getElementById("motion-note");
-    note.hidden = false;
-    document.getElementById("motion-play").addEventListener("click", () => setMotion("on"));
-  }
+
   const TONES = ["#e3edff", "#a5c9ff", "#548aff", "#2f63d6"];
   const INK = "#0a0a0a";
   const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
