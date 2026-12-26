@@ -51,11 +51,6 @@ nav ul{display:flex;flex-wrap:wrap;gap:4px 22px;list-style:none;margin:0;padding
 nav ul a{text-decoration:none;color:var(--soft)}
 nav ul a:hover{color:var(--ink)}
 nav .btn{padding:10px 14px;min-height:40px}
-.navr{display:flex;align-items:center;gap:10px}
-.motion{font:500 12px/1 var(--mono);text-transform:uppercase;letter-spacing:.04em;background:none;border:1px solid var(--line);color:var(--soft);padding:0 12px;min-height:40px;cursor:pointer}
-.motion:hover{border-color:var(--ink);color:var(--ink)}
-.mnote{font:500 13px/1.5 var(--mono);color:var(--soft);border:1px dashed var(--blue-2);padding:10px 14px;margin:0 0 22px;max-width:44em}
-.mnote button{font:inherit;color:#fff;background:var(--blue);border:0;padding:6px 10px;margin-left:6px;cursor:pointer;text-transform:uppercase}
 
 /* hero */
 .hero{padding:clamp(44px,7vw,84px) 0 0}
@@ -232,7 +227,7 @@ dialog#game::backdrop{background:rgba(10,10,10,.35)}
       <li><a href="#apps">Apps</a></li>
       <li><a href="#tools">Toolbox</a></li>
     </ul>
-    <div class="navr"><button class="motion" id="motion" type="button">Motion: on</button><a class="btn solid" href="#hello">Say hello ↗</a></div>
+    <a class="btn solid" href="#hello">Say hello ↗</a>
   </nav>
 
   <header class="hero" id="top">
@@ -494,15 +489,7 @@ dialog#game::backdrop{background:rgba(10,10,10,.35)}
     this.moveTo(x + r, y); this.arcTo(x + w, y, x + w, y + h, r); this.arcTo(x + w, y + h, x, y + h, r);
     this.arcTo(x, y + h, x, y, r); this.arcTo(x, y, x + w, y, r); this.closePath();
   };
-  // Motion follows the system setting, unless the visitor picked on or off here.
-  let pref = null; try { pref = localStorage.getItem("motion"); } catch (e) {}
-  const sysReduce = !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
-  const reduce = pref === "off";
-  const setMotion = v => { try { localStorage.setItem("motion", v); } catch (e) {} location.reload(); };
-  const mBtn = document.getElementById("motion");
-  mBtn.textContent = reduce ? "Motion: off" : "Motion: on";
-  mBtn.setAttribute("aria-pressed", String(!reduce));
-  mBtn.addEventListener("click", () => setMotion(reduce ? "on" : "off"));
+  const reduce = false;
 
   const TONES = ["#e3edff", "#a5c9ff", "#548aff", "#2f63d6"];
   const INK = "#0a0a0a";
