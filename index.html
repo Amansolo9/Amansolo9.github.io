@@ -51,6 +51,11 @@ nav ul{display:flex;flex-wrap:wrap;gap:4px 22px;list-style:none;margin:0;padding
 nav ul a{text-decoration:none;color:var(--soft)}
 nav ul a:hover{color:var(--ink)}
 nav .btn{padding:10px 14px;min-height:40px}
+.navr{display:flex;align-items:center;gap:10px}
+.motion{font:500 12px/1 var(--mono);text-transform:uppercase;letter-spacing:.04em;background:none;border:1px solid var(--line);color:var(--soft);padding:0 12px;min-height:40px;cursor:pointer}
+.motion:hover{border-color:var(--ink);color:var(--ink)}
+.mnote{font:500 13px/1.5 var(--mono);color:var(--soft);border:1px dashed var(--blue-2);padding:10px 14px;margin:0 0 22px;max-width:44em}
+.mnote button{font:inherit;color:#fff;background:var(--blue);border:0;padding:6px 10px;margin-left:6px;cursor:pointer;text-transform:uppercase}
 
 /* hero */
 .hero{padding:clamp(44px,7vw,84px) 0 0}
@@ -227,12 +232,13 @@ dialog#game::backdrop{background:rgba(10,10,10,.35)}
       <li><a href="#apps">Apps</a></li>
       <li><a href="#tools">Toolbox</a></li>
     </ul>
-    <a class="btn solid" href="#hello">Say hello ↗</a>
+    <div class="navr"><button class="motion" id="motion" type="button">Motion: on</button><a class="btn solid" href="#hello">Say hello ↗</a></div>
   </nav>
 
   <header class="hero" id="top">
     <h1>I build <span class="b">mobile apps</span> in Flutter, and the backends that <span class="b">keep them running.</span></h1>
     <p class="sub">I'm a developer in Addis Ababa. I lead the mobile team at Awura Tech, look after seven production apps for a remote team, and built BTR, a game top-up shop, from the first line of code to the last.</p>
+    <p class="mnote" id="motion-note" hidden>Your computer is set to show fewer animations, so this page is holding still. <button type="button" id="motion-play">Play the animations</button></p>
     <div class="cta">
       <a class="btn solid" href="#btr">See my work →</a>
       <a class="btn" href="#hello">Get in touch</a>
@@ -483,7 +489,26 @@ dialog#game::backdrop{background:rgba(10,10,10,.35)}
 
 <script>
 {
-  const reduce = !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
+  // Older browsers lack roundRect; draw it with arcs instead.
+  if (!CanvasRenderingContext2D.prototype.roundRect) CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h, r) {
+    r = Math.min(r, w / 2, h / 2);
+    this.moveTo(x + r, y); this.arcTo(x + w, y, x + w, y + h, r); this.arcTo(x + w, y + h, x, y + h, r);
+    this.arcTo(x, y + h, x, y, r); this.arcTo(x, y, x + w, y, r); this.closePath();
+  };
+  // Motion follows the system setting, unless the visitor picked on or off here.
+  let pref = null; try { pref = localStorage.getItem("motion"); } catch (e) {}
+  const sysReduce = !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
+  const reduce = pref === "on" ? false : pref === "off" ? true : sysReduce;
+  const setMotion = v => { try { localStorage.setItem("motion", v); } catch (e) {} location.reload(); };
+  const mBtn = document.getElementById("motion");
+  mBtn.textContent = reduce ? "Motion: off" : "Motion: on";
+  mBtn.setAttribute("aria-pressed", String(!reduce));
+  mBtn.addEventListener("click", () => setMotion(reduce ? "on" : "off"));
+  if (reduce && sysReduce && pref === null) {
+    const note = document.getElementById("motion-note");
+    note.hidden = false;
+    document.getElementById("motion-play").addEventListener("click", () => setMotion("on"));
+  }
   const TONES = ["#e3edff", "#a5c9ff", "#548aff", "#2f63d6"];
   const INK = "#0a0a0a";
   const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
